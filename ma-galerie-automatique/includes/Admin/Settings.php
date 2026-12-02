@@ -803,6 +803,8 @@ class Settings {
             'thumb_size_mobile'  => 70,
             'thumbs_layout'      => 'bottom',
             'accent_color'       => '#ffffff',
+            'follow_theme'       => false,
+            'keep_accent_color'  => false,
             'bg_opacity'         => 0.95,
             'loop'               => true,
             'autoplay_start'     => false,
@@ -951,6 +953,8 @@ class Settings {
         };
 
         $general_toggle_keys = [
+            'follow_theme',
+            'keep_accent_color',
             'loop',
             'autoplay_start',
             'start_on_clicked_image',

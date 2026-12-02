@@ -774,6 +774,23 @@ $mga_settings_panel_class = static function ( int $index ) use ( $mga_show_wizar
                         <div class="mga-settings-section__body">
                             <div class="mga-setting-row">
                                 <div class="mga-setting-row__label">
+                                    <label for="mga_follow_theme"><?php esc_html_e( 'Suivre le style du thème', 'lightbox-jlg' ); ?></label>
+                                </div>
+                                <div class="mga-setting-row__control">
+                                    <input type="hidden" name="mga_settings[follow_theme]" value="0" />
+                                    <input type="checkbox" id="mga_follow_theme" name="mga_settings[follow_theme]" value="1"
+                                        <?php checked( ! empty( $settings['follow_theme'] ) ); ?> aria-describedby="mga_follow_theme_help" />
+                                    <p class="description" id="mga_follow_theme_help"><?php esc_html_e( 'Une page avec une galerie permet de comparer les styles via « Aperçu galerie » dans la barre WordPress.', 'lightbox-jlg' ); ?></p>
+                                    <input type="hidden" name="mga_settings[keep_accent_color]" value="0" />
+                                    <label>
+                                        <input type="checkbox" name="mga_settings[keep_accent_color]" value="1"
+                                            <?php checked( ! empty( $settings['keep_accent_color'] ) ); ?> />
+                                        <?php esc_html_e( 'Garder ma couleur d’accent en mode thème', 'lightbox-jlg' ); ?>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mga-setting-row">
+                                <div class="mga-setting-row__label">
                                     <label for="mga_accent_color"><?php echo esc_html__( "Couleur d'accentuation", 'lightbox-jlg' ); ?></label>
                                 </div>
                                 <div class="mga-setting-row__control">

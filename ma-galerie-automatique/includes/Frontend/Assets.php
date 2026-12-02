@@ -32,6 +32,9 @@ class Assets {
 
         $settings        = $this->settings->resolve_settings_for_context( $post );
         $defaults        = $this->settings->get_default_settings();
+        if ( $post instanceof WP_Post && is_singular() && is_admin_bar_showing() && current_user_can( 'manage_options' ) && current_user_can( 'edit_post', $post->ID ) ) {
+            $settings['follow_theme'] = $this->resolve_theme_preview( $post, ! empty( $settings['follow_theme'] ) );
+        }
         $modules         = $this->determine_frontend_modules( $settings, $post );
         $languages_path  = $this->plugin->get_languages_path();
         $has_languages   = $this->plugin->languages_directory_exists();
@@ -154,7 +157,7 @@ class Assets {
             'mga-gallery-style',
             $this->plugin->get_plugin_dir_url() . 'assets/css/gallery-slideshow.css',
             [],
-            MGA_VERSION
+            (string) filemtime( $this->plugin->get_plugin_dir_path() . 'assets/css/gallery-slideshow.css' )
         );
 
         wp_register_style(
@@ -440,6 +443,34 @@ class Assets {
         return strtolower( trim( $host ) );
     }
 
+    private function resolve_theme_preview( WP_Post $post, bool $follow_theme ): bool {
+        $action = 'mga_preview_theme_' . $post->ID;
+        $mode = isset( $_GET['mga_theme_preview'] ) && is_string( $_GET['mga_theme_preview'] )
+            ? sanitize_key( wp_unslash( $_GET['mga_theme_preview'] ) ) : '';
+        $nonce = isset( $_GET['mga_theme_nonce'] ) && is_string( $_GET['mga_theme_nonce'] )
+            ? sanitize_text_field( wp_unslash( $_GET['mga_theme_nonce'] ) ) : '';
+
+        if ( in_array( $mode, [ 'theme', 'custom' ], true ) && wp_verify_nonce( $nonce, $action ) ) {
+            nocache_headers();
+            $follow_theme = 'theme' === $mode;
+        }
+
+        $url = add_query_arg( [
+            'mga_theme_preview' => $follow_theme ? 'custom' : 'theme',
+            'mga_theme_nonce'   => wp_create_nonce( $action ),
+        ], get_permalink( $post ) );
+
+        add_action( 'admin_bar_menu', static function ( $admin_bar ) use ( $url, $follow_theme ) {
+            $admin_bar->add_node( [
+                'id'    => 'mga-theme-preview',
+                'title' => $follow_theme ? __( 'Aperçu galerie personnalisé', 'lightbox-jlg' ) : __( 'Aperçu galerie avec le thème', 'lightbox-jlg' ),
+                'href'  => esc_url( $url ),
+            ] );
+        }, 90 );
+
+        return $follow_theme;
+    }
+
     private function build_dynamic_style_rules( array $settings, array $defaults ): array {
         $thumb_size_desktop = isset( $settings['thumb_size'] ) ? absint( $settings['thumb_size'] ) : 0;
         $thumb_size_mobile  = isset( $settings['thumb_size_mobile'] ) ? absint( $settings['thumb_size_mobile'] ) : 0;
@@ -483,7 +514,7 @@ class Assets {
 
         $bg_opacity = max( Settings::MIN_OVERLAY_OPACITY, min( 1, $bg_opacity ) );
 
-        return [
+        $rules = [
             ':root' => [
                 '--mga-thumb-size-desktop' => $thumb_size_desktop . 'px',
                 '--mga-thumb-size-mobile'  => $thumb_size_mobile . 'px',
@@ -492,6 +523,19 @@ class Assets {
                 '--mga-z-index'            => (string) $z_index,
             ],
         ];
+
+        if ( ! empty( $settings['follow_theme'] ) ) {
+            $rules['.mga-viewer'] = [
+                'font-family' => 'var(--wp--style--global--typography--font-family,inherit)',
+            ];
+            if ( empty( $settings['keep_accent_color'] ) ) {
+                $rules['.mga-viewer']['--mga-theme-control-surface'] = 'var(--ast-global-color-5,var(--wp--preset--color--base,#fff))';
+                $rules['.mga-viewer']['--mga-accent-color'] = 'var(--ast-global-color-0,var(--wp--preset--color--primary,#111827))';
+                $rules['.mga-viewer']['--mga-theme-button-ink'] = 'var(--mga-accent-color)';
+            }
+        }
+
+        return $rules;
     }
 
     public function enqueue_block_editor_canvas_assets(): void {

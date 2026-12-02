@@ -170,27 +170,27 @@
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
 }
 .mga-cta-button--primary {
-    background-color: var(--mga-accent-color, #ffffff);
-    color: #111;
+    background-color: var(--mga-theme-control-surface, var(--mga-accent-color, #fff));
+    color: var(--mga-theme-button-ink, #111);
 }
 .mga-cta-button--primary:hover {
     filter: brightness(0.95);
 }
 .mga-cta-button--secondary {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: var(--mga-theme-control-surface, rgba(255, 255, 255, 0.12));
     color: var(--mga-accent-color, #ffffff);
     border-color: rgba(255, 255, 255, 0.2);
 }
 .mga-cta-button--secondary:hover {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: var(--mga-theme-control-surface, rgba(255, 255, 255, 0.2));
 }
 .mga-cta-button--outline {
-    background-color: transparent;
+    background-color: var(--mga-theme-control-surface, transparent);
     color: var(--mga-accent-color, #ffffff);
     border-color: var(--mga-accent-color, #ffffff);
 }
 .mga-cta-button--outline:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--mga-theme-control-surface, rgba(255, 255, 255, 0.1));
 }
 @media (min-width: 768px) {
     .mga-cta-container {
@@ -209,13 +209,13 @@
     justify-content: flex-end;
 }
 
-.mga-toolbar-button { position: relative; background: rgba(0, 0, 0, 0.28); border: none; color: var(--mga-accent-color, #fff); cursor: pointer; padding: 8px; min-width: 36px; min-height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; line-height: 0; }
+.mga-toolbar-button { position: relative; background: var(--mga-theme-control-surface, rgba(0, 0, 0, 0.28)); border: none; color: var(--mga-accent-color, #fff); cursor: pointer; padding: 8px; min-width: 36px; min-height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; line-height: 0; }
 .mga-toolbar-button[hidden],
 .mga-toolbar-button.is-hidden { display: none !important; }
 .mga-toolbar-button:focus { outline: 2px solid var(--mga-accent-color, #fff); outline-offset: 2px; }
 .mga-toolbar-button:focus:not(:focus-visible) { box-shadow: none; outline: 2px solid var(--mga-accent-color, #fff); }
 .mga-toolbar-button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--mga-accent-color, #fff), 0 0 0 5px rgba(0, 0, 0, 0.65); }
-.mga-toolbar-button:hover { background-color: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
+.mga-toolbar-button:hover { background-color: var(--mga-theme-control-surface, rgba(255, 255, 255, 0.28)); transform: translateY(-1px); }
 .mga-toolbar-button .mga-icon { width: 20px; height: 20px; fill: var(--mga-accent-color, #fff); position: relative; z-index: 1; }
 .mga-toolbar-button .mga-download-icon { width: 20px; height: 20px; }
 
@@ -704,4 +704,18 @@ figure.wp-block-image:has(> a img) > figcaption,
 .wp-caption:has(a img),
 .wp-caption:has(a img) .wp-caption-text {
     cursor: pointer;
+}
+
+/* Keep the keyboard indicator around the photograph, including after closing the viewer. */
+.gallery-icon a:focus-visible img,
+.wp-block-gallery a:focus-visible img {
+    outline: 3px solid var(--ast-global-color-0, currentColor);
+    outline-offset: -3px;
+}
+
+@media (forced-colors: active) {
+    .gallery-icon a:focus-visible img,
+    .wp-block-gallery a:focus-visible img {
+        outline-color: Highlight;
+    }
 }
